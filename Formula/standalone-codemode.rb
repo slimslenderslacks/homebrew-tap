@@ -9,10 +9,10 @@
 class StandaloneCodemode < Formula
   desc "Standalone MCP gateway with OAuth and 1Password-backed credentials"
   homepage "https://github.com/slimslenderslacks/homebrew-tap"
-  version "0.1.1"
+  version "0.1.2"
 
-  url "https://github.com/slimslenderslacks/homebrew-tap/releases/download/standalone-codemode-v0.1.1/standalone-codemode-0.1.1-darwin-arm64.tar.gz"
-  sha256 "193e156072280fd0de843aeed3eb7000a4e2f2f53434accadb4dec5e28e6266b"
+  url "https://github.com/slimslenderslacks/homebrew-tap/releases/download/standalone-codemode-v0.1.2/standalone-codemode-0.1.2-darwin-arm64.tar.gz"
+  sha256 "323ba0b73d7d1ddf0ccbdaab1ee8ea395bf379d5bc7129eb4e7dda342e521016"
 
   # Only an Apple silicon build is released. The service reads the 1Password
   # service account token from the macOS login keychain.
@@ -28,16 +28,23 @@ class StandaloneCodemode < Formula
       s.gsub! "@@BIN@@", opt_bin.to_s
     end
 
+    bin.install "setup.sh" => "standalone-codemode-setup"
+    inreplace bin/"standalone-codemode-setup" do |s|
+      s.gsub! "@@ETC@@", "#{etc}/standalone-codemode"
+      s.gsub! "@@BIN@@", opt_bin.to_s
+      s.gsub! "@@VAR@@", var.to_s
+    end
+
     inreplace "gateway.env" do |s|
       s.gsub! "@@ETC@@", "#{etc}/standalone-codemode"
       s.gsub! "@@LIBEXEC@@", opt_libexec.to_s
     end
 
-    cp "mcp-servers.json", pkgshare
+    cp "default-catalog.yaml", pkgshare
     # Homebrew never overwrites an edited file in etc: on upgrade the new
     # version is written next to it as *.default.
     (etc/"standalone-codemode").install "gateway.env"
-    (etc/"standalone-codemode").install "mcp-servers.json" => "catalog.json"
+    (etc/"standalone-codemode").install "default-catalog.yaml" => "catalog.yaml"
   end
 
   def post_install
@@ -46,17 +53,21 @@ class StandaloneCodemode < Formula
 
   def caveats
     <<~EOS
-      The gateway reads its 1Password service account token from your login
-      keychain; see https://github.com/slimslenderslacks/homebrew-tap#standalone-codemode
-      Then:
+      The gateway keeps its secrets in a 1Password vault, as a service account
+      whose token is in your login keychain. To set that up with the 1Password
+      CLI (brew install --cask 1password-cli), signed in as you:
 
-        1. Set OP_VAULT in #{etc}/standalone-codemode/gateway.env
-        2. brew services start standalone-codemode
-        3. standalone-codemode-gateway status
-        4. standalone-codemode-gateway authorize github   (or any catalog server)
+        1. standalone-codemode-setup
+           (creates the vault and service account, stores the token, fills in
+           #{etc}/standalone-codemode/gateway.env and starts the service)
+        2. standalone-codemode-setup secret <item-title>
+           (only for secrets the catalog needs, e.g. mcp/github/client_secret)
+        3. standalone-codemode-gateway authorize github   (or any catalog server)
 
-      The catalog is #{etc}/standalone-codemode/catalog.json; edits are
-      picked up without a restart. The default catalog: #{pkgshare}/mcp-servers.json
+      Without the CLI, see https://github.com/slimslenderslacks/homebrew-tap#standalone-codemode
+
+      The catalog is #{etc}/standalone-codemode/catalog.yaml; edits are
+      picked up without a restart. The default catalog: #{pkgshare}/default-catalog.yaml
       Logs: #{var}/log/standalone-codemode/gateway.log
 
       Only one gateway can listen on port 3333: stop any other first.
@@ -80,5 +91,6 @@ class StandaloneCodemode < Formula
     # Exit status 3: no gateway is listening there.
     shell_output("#{bin}/standalone-codemode-gateway status --gateway-url http://127.0.0.1:#{free_port} 2>&1", 3)
     assert_match "--op-vault", shell_output("#{bin}/standalone-codemode-gateway --help")
+    assert_match "standalone-codemode-setup secret", shell_output("#{bin}/standalone-codemode-setup --help")
   end
 end
