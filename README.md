@@ -22,35 +22,58 @@ brew install standalone-codemode
 ```
 
 The gateway keeps every secret in a 1Password vault, which it reaches as a
-1Password **service account**. You need:
+1Password **service account** whose token is in your login keychain.
+`standalone-codemode-setup` sets that up with the 1Password CLI, signed in as
+you:
 
-1. **A vault** for the gateway's secrets, and a service account with **read
-   and write** access to it (1Password.com → *Developer → Service
-   Accounts*). Copy the `ops_...` token it shows once.
-2. **The token in your login keychain.** By default the gateway reads the
-   generic-password item with account `jim.clark` and service
-   `workingman:service_account`. With the token on the clipboard:
+```
+brew install --cask 1password-cli          # if you don't have op yet
+standalone-codemode-setup                  # [--account <acct>] [--vault <name>]
+standalone-codemode-gateway authorize github     # or any other catalog server
+```
+
+`standalone-codemode-setup` finds or creates the vault (default
+`standalone-codemode`), creates a service account with read and write access
+to that vault only, stores its token in your login keychain without printing
+it, fills in `$(brew --prefix)/etc/standalone-codemode/gateway.env`, and
+starts the service. It is safe to run again; `--rotate` makes a new service
+account (revoke the old one on 1Password.com). Creating service accounts
+depends on your 1Password plan and role; if yours doesn't allow it, the
+command says so and shows how to use a token created on 1Password.com.
+
+Some catalog entries need a secret stored in the vault first, such as the
+github entry's OAuth client secret. `standalone-codemode-gateway status` and
+the log name the missing item; store it with:
+
+```
+standalone-codemode-setup secret mcp/github/client_secret    # prompts, input hidden
+```
+
+<details>
+<summary>Setting up 1Password by hand</summary>
+
+1. Create a vault, and a service account with **read and write** access to it
+   (1Password.com → *Developer → Service Accounts*). Copy the `ops_...` token
+   it shows once.
+2. Store the token in your login keychain. With it on the clipboard:
 
    ```
-   printf 'add-generic-password -U -a jim.clark -s workingman:service_account -w %s\n' "$(pbpaste)" | security -i
+   printf "add-generic-password -U -a \"$USER\" -s standalone-codemode:service_account -w %s\n" "$(pbpaste)" | security -i
    ```
 
    (Don't use `security add-generic-password ... -w` with no value: its prompt
-   truncates input to 128 characters.) To use another account or service
-   name, store it under those and set `OP_SA_KEYCHAIN_ACCOUNT` /
-   `OP_SA_KEYCHAIN_SERVICE` in `gateway.env`.
-3. **`OP_VAULT`** set to the vault's name or ID in
-   `$(brew --prefix)/etc/standalone-codemode/gateway.env`. That file also sets
-   `PORT` (default 3333), `CATALOG` and an optional `RESOURCE`. Never put the
-   token itself in it.
+   truncates input to 128 characters.)
+3. In `$(brew --prefix)/etc/standalone-codemode/gateway.env`, set `OP_VAULT`
+   to the vault's name or ID, `OP_SA_KEYCHAIN_ACCOUNT` to your macOS user name
+   and `OP_SA_KEYCHAIN_SERVICE=standalone-codemode:service_account`. Never put
+   the token itself in that file.
+4. `brew services start standalone-codemode`, then
+   `standalone-codemode-gateway status`.
 
-Then:
+</details>
 
-```
-brew services start standalone-codemode
-standalone-codemode-gateway status
-standalone-codemode-gateway authorize github     # or any other catalog server
-```
+`gateway.env` also sets `PORT` (default 3333), `CATALOG` and an optional
+`RESOURCE`.
 
 `authorize` prints a URL to open in a browser on the same Mac and waits until
 the login completes. The service starts at login and restarts if it exits.
