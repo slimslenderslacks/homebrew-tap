@@ -9,10 +9,10 @@
 class StandaloneCodemode < Formula
   desc "Standalone MCP gateway with OAuth and 1Password-backed credentials"
   homepage "https://github.com/slimslenderslacks/homebrew-tap"
-  version "0.1.0"
+  version "0.2.0"
 
-  url "https://github.com/slimslenderslacks/homebrew-tap/releases/download/standalone-codemode-v0.1.0/standalone-codemode-0.1.0-darwin-arm64.tar.gz"
-  sha256 "c73930fbacf3e91e32b40f53c1f96870b6f79dcc4d1acd099a12ae1fbe0187f4"
+  url "https://github.com/slimslenderslacks/homebrew-tap/releases/download/standalone-codemode-v0.2.0/standalone-codemode-0.2.0-darwin-arm64.tar.gz"
+  sha256 "618e3080da28fb00752386bc6172411187ca44fd7928eac10526fe715ab62c30"
 
   # Only an Apple silicon build is released. The service reads the 1Password
   # service account token from the macOS login keychain.
