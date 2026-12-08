@@ -9,13 +9,13 @@ brew install <formula>
 
 | Formula | Description |
 | --- | --- |
-| [`standalone-codemode`](Formula/standalone-codemode.rb) | Standalone MCP gateway, run as a `brew services` launchd agent, with the `standalone-codemode-gateway` CLI (`authorize`, `status`). macOS only. |
+| [`standalone-codemode`](Formula/standalone-codemode.rb) | Standalone MCP gateway, run as a `brew services` launchd agent, with the `standalone-codemode-gateway` CLI (`authorize`, `status`). Apple silicon Macs only. |
 
 ## standalone-codemode
 
-Prebuilt binaries for Apple silicon and Intel Macs are attached to this
-repository's `standalone-codemode-v*` releases; the formula installs the one
-for your Mac.
+A prebuilt Apple silicon binary is attached to each of this repository's
+`standalone-codemode-v*` releases; the formula installs it. Intel Macs are
+not supported.
 
 ```
 brew install standalone-codemode
