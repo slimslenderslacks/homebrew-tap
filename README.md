@@ -55,15 +55,21 @@ standalone-codemode-gateway authorize github     # or any other catalog server
 `authorize` prints a URL to open in a browser on the same Mac and waits until
 the login completes. The service starts at login and restarts if it exits.
 
-- **Catalog**: `$(brew --prefix)/etc/standalone-codemode/catalog.json`, a JSON
+- **Catalog**: `$(brew --prefix)/etc/standalone-codemode/catalog.yaml`, a YAML
   list of MCP servers. It is watched, so edits apply without a restart. The
-  default lists github, notion, linear, granola, miro, atlassian, stripe,
-  grafana, dhi and deepwiki.
+  default lists notion, granola, linear, miro, stripe, grafana, dhi, deepwiki,
+  gmail, slack, atlassian, sourcegraph, github-okta, post-office and github.
+  The gmail, slack, atlassian, sourcegraph and github-okta entries need the
+  Okta header scripts in `/opt/okta-cpe`, and post-office needs it running
+  locally; until then the gateway defers them and serves the rest. A copy of
+  the default is in `$(brew --prefix)/share/standalone-codemode`.
 - **Logs**: `$(brew --prefix)/var/log/standalone-codemode/gateway.log`.
 - **Restart / stop**: `brew services restart standalone-codemode`,
   `brew services stop standalone-codemode`.
-- **Upgrades** never overwrite an edited `gateway.env` or `catalog.json`; the
-  new version is written next to it as `*.default`.
+- **Upgrades** never overwrite an edited `gateway.env` or `catalog.yaml`; the
+  new version is written next to it as `*.default`. Versions up to 0.1.1
+  installed `catalog.json`: if you set up one of those, `CATALOG` in your
+  `gateway.env` still points at it; change it to use `catalog.yaml`.
 
 Releases (binaries and the formula) are published from the source repository
 with its `homebrew/release.sh`.
