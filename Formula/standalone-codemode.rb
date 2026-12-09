@@ -13,6 +13,9 @@ class StandaloneCodemode < Formula
 
   url "https://github.com/slimslenderslacks/homebrew-tap/releases/download/standalone-codemode-v0.1.2/standalone-codemode-0.1.2-darwin-arm64.tar.gz"
   sha256 "323ba0b73d7d1ddf0ccbdaab1ee8ea395bf379d5bc7129eb4e7dda342e521016"
+  # release.sh renders no revision line: one added by hand to the tap's
+  # formula, to ship a formula-only fix, is dropped by the next version.
+  revision 1
 
   # Only an Apple silicon build is released. The service reads the 1Password
   # service account token from the macOS login keychain.
@@ -40,11 +43,13 @@ class StandaloneCodemode < Formula
       s.gsub! "@@LIBEXEC@@", opt_libexec.to_s
     end
 
-    cp "default-catalog.yaml", pkgshare
+    # install moves its source, so copy the catalog for etc first; install
+    # (unlike cp) creates pkgshare.
+    cp "default-catalog.yaml", "catalog.yaml"
+    pkgshare.install "default-catalog.yaml"
     # Homebrew never overwrites an edited file in etc: on upgrade the new
     # version is written next to it as *.default.
-    (etc/"standalone-codemode").install "gateway.env"
-    (etc/"standalone-codemode").install "default-catalog.yaml" => "catalog.yaml"
+    (etc/"standalone-codemode").install "gateway.env", "catalog.yaml"
   end
 
   def post_install
