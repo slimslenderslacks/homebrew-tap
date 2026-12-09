@@ -9,10 +9,10 @@
 class StandaloneCodemode < Formula
   desc "Standalone MCP gateway with OAuth and 1Password-backed credentials"
   homepage "https://github.com/slimslenderslacks/homebrew-tap"
-  version "0.1.4"
+  version "0.1.5"
 
-  url "https://github.com/slimslenderslacks/homebrew-tap/releases/download/standalone-codemode-v0.1.4/standalone-codemode-0.1.4-darwin-arm64.tar.gz"
-  sha256 "82cdc74a1c361a1f2b1d8c3a33105f04d4db5d46fd599783c31a3f73387056fd"
+  url "https://github.com/slimslenderslacks/homebrew-tap/releases/download/standalone-codemode-v0.1.5/standalone-codemode-0.1.5-darwin-arm64.tar.gz"
+  sha256 "3f706d29cd6345d3c8d24303119ad2a4750e1c81179609261e087d66a04c6ed4"
   # release.sh renders no revision line: one added by hand to the tap's
   # formula, to ship a formula-only fix, is dropped by the next version.
 
