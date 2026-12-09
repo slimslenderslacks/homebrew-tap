@@ -33,7 +33,7 @@ standalone-codemode-gateway authorize github     # or any other catalog server
 ```
 
 `standalone-codemode-setup` finds or creates the vault (default
-`standalone-codemode`), creates a service account with read and write access
+`workingman`), creates a service account with read and write access
 to that vault only, stores its token in your login keychain without printing
 it, fills in `$(brew --prefix)/etc/standalone-codemode/gateway.env`, and
 starts the service. It is safe to run again; `--rotate` makes a new service
