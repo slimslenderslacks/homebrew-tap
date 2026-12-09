@@ -58,14 +58,14 @@ standalone-codemode-setup secret mcp/github/client_secret    # prompts, input hi
 2. Store the token in your login keychain. With it on the clipboard:
 
    ```
-   printf "add-generic-password -U -a \"$USER\" -s standalone-codemode:service_account -w %s\n" "$(pbpaste)" | security -i
+   printf "add-generic-password -U -a \"$USER\" -s workingman:service_account -w %s\n" "$(pbpaste)" | security -i
    ```
 
    (Don't use `security add-generic-password ... -w` with no value: its prompt
    truncates input to 128 characters.)
 3. In `$(brew --prefix)/etc/standalone-codemode/gateway.env`, set `OP_VAULT`
    to the vault's name or ID, `OP_SA_KEYCHAIN_ACCOUNT` to your macOS user name
-   and `OP_SA_KEYCHAIN_SERVICE=standalone-codemode:service_account`. Never put
+   and `OP_SA_KEYCHAIN_SERVICE=workingman:service_account`. Never put
    the token itself in that file.
 4. `brew services start standalone-codemode`, then
    `standalone-codemode-gateway status`.
