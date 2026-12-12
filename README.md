@@ -10,6 +10,7 @@ brew install <formula>
 | Formula | Description |
 | --- | --- |
 | [`standalone-codemode`](Formula/standalone-codemode.rb) | Standalone MCP gateway, run as a `brew services` launchd agent, with the `standalone-codemode-gateway` CLI (`authorize`, `status`). Apple silicon Macs only. |
+| [`workingman`](Formula/workingman.rb) | Orchestrator for coding agents in sandboxes: `orch`, `acp-wrapper`, `op-read`, the `workingman-*` start scripts, and `post-office` as a `brew services` service. macOS and Linux, arm64 and x86_64. |
 
 ## standalone-codemode
 
@@ -96,3 +97,48 @@ the login completes. The service starts at login and restarts if it exits.
 
 Releases (binaries and the formula) are published from the source repository
 with its `homebrew/release.sh`.
+
+## workingman
+
+[workingman](https://github.com/slimslenderslacks/workingman)'s prebuilt
+archives are attached to its `v*` releases, for macOS and Linux on arm64 and
+x86_64; the formula installs them, so no Go toolchain or checkout is needed.
+It also needs Docker Sandboxes, wsp and, for the start scripts, the 1Password
+CLI, which come from other taps:
+
+```
+brew install workingman
+brew install docker/tap/sbx jganoff/tap/wsp gh
+brew install --cask 1password-cli          # if you don't have op yet
+```
+
+post-office, the agent messaging server, runs as a `brew services` service on
+`127.0.0.1:7077`. It needs a token, created once:
+
+```
+post-office setup
+brew services start workingman
+```
+
+Then start the orch daemon and its TUI with a signing ssh-agent:
+
+```
+workingman-start-personal      # or workingman-start-okta
+```
+
+(or `workingman-start`, with `SSH_AUTH_SOCK` set to an agent of your own).
+See workingman's README for the MCP gateway (`standalone-codemode`, above),
+model access and commit signing.
+
+- **Commands**: `orch`, `acp-wrapper`, `post-office`, `op-read`, and the
+  scripts as `workingman-start`, `workingman-start-okta`,
+  `workingman-start-personal`, `workingman-check-signing`,
+  `workingman-check-ca`, `workingman-sbx-create` and `workingman-sbx-rm`
+  (in `$(brew --prefix)/opt/workingman/libexec` under their own names).
+- **Examples**: `$(brew --prefix)/share/workingman/examples`.
+- **Logs**: `$(brew --prefix)/var/log/workingman/post-office.log`.
+- **Restart / stop**: `brew services restart workingman`,
+  `brew services stop workingman`.
+
+Releases are published, and this formula bumped, by workingman's release
+workflow on each `v*` tag (`scripts/bump-formula.sh`).
