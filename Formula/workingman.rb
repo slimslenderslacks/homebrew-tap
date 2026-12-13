@@ -23,22 +23,22 @@ class Workingman < Formula
   on_macos do
     on_arm do
       url "https://github.com/slimslenderslacks/workingman/releases/download/v0.1.0/workingman_0.1.0_darwin_arm64.tar.gz"
-      sha256 "0000000000000000000000000000000000000000000000000000000000000000"
+      sha256 "2b989b895a0b5ec127352ef127454e2cacf6c5ecd5cd5c375120fa472cbf0ec1"
     end
     on_intel do
       url "https://github.com/slimslenderslacks/workingman/releases/download/v0.1.0/workingman_0.1.0_darwin_amd64.tar.gz"
-      sha256 "0000000000000000000000000000000000000000000000000000000000000000"
+      sha256 "81a1d1c25ebbbdb7940940cb145e4143ae0cdcaf906cad70c86994a0e1c6e30c"
     end
   end
 
   on_linux do
     on_arm do
       url "https://github.com/slimslenderslacks/workingman/releases/download/v0.1.0/workingman_0.1.0_linux_arm64.tar.gz"
-      sha256 "0000000000000000000000000000000000000000000000000000000000000000"
+      sha256 "e1352d551eccba1207fa7ac94ad846158f01098e6ed6e97d560c7dd6ebccfc61"
     end
     on_intel do
       url "https://github.com/slimslenderslacks/workingman/releases/download/v0.1.0/workingman_0.1.0_linux_amd64.tar.gz"
-      sha256 "0000000000000000000000000000000000000000000000000000000000000000"
+      sha256 "9f57c10f4baef0fb04921ecb9063186a36e4538e6f7ae8c44cb1a2cbe0564d91"
     end
   end
 
