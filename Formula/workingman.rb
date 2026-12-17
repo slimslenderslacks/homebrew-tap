@@ -12,14 +12,11 @@ class Workingman < Formula
   homepage "https://github.com/slimslenderslacks/workingman"
   version "0.1.3"
 
-  # For the host scripts (sbx-create.sh, sbx-rm.sh, check-ca.sh, start.sh).
+  # For the host scripts (service.sh, sbx-create.sh, sbx-rm.sh, check-ca.sh).
   # sbx, wsp and the 1Password CLI come from other taps and casks: see caveats.
   depends_on "jq"
   uses_from_macos "curl"
 
-  # PLACEHOLDER: v0.1.0 has not been released yet, so these sha256 values are
-  # zeros and the archives do not exist. The first release's bump replaces
-  # them; until then `brew install` fails its checksum.
   on_macos do
     on_arm do
       url "https://github.com/slimslenderslacks/workingman/releases/download/v0.1.3/workingman_0.1.3_darwin_arm64.tar.gz"
@@ -47,53 +44,48 @@ class Workingman < Formula
 
     # The scripts keep their own names in libexec, where they find each other
     # (they resolve their directory through symlinks), and are linked into bin
-    # with the names in workingman's docs/reference/setup-scripts.md.
-    # ssh-agent-helper.sh is sourced by start-okta.sh/start-personal.sh, not
-    # run, so it gets no bin link.
-    scripts = %w[start start-okta start-personal check-signing check-ca sbx-create sbx-rm]
+    # with the names in the service.sh header. ssh-agent-helper.sh is sourced
+    # by service.sh, not run, so it gets no bin link.
+    scripts = %w[service check-signing check-ca sbx-create sbx-rm]
     libexec.install scripts.map { |s| "#{s}.sh" }, "ssh-agent-helper.sh"
     scripts.each { |s| bin.install_symlink libexec/"#{s}.sh" => "workingman-#{s}" }
 
-    # brew services replaces this launchd agent (task post-office:install in a
-    # checkout); it is kept for reference.
-    pkgshare.install "examples", "launchd/com.workingman.post-office.plist"
+    pkgshare.install "examples"
   end
 
   def caveats
     <<~EOS
-      workingman also needs Docker Sandboxes (sbx), wsp, the GitHub CLI and,
-      for the start-okta/start-personal scripts, the 1Password CLI:
+      workingman also needs Docker Sandboxes (sbx), wsp, the GitHub CLI, the
+      standalone-codemode MCP gateway and the 1Password CLI:
 
         brew install docker/tap/sbx jganoff/tap/wsp gh
+        brew install slimslenderslacks/tap/standalone-codemode
         brew install --cask 1password-cli
 
-      post-office, the agent messaging server, runs as a service. Create its
-      token once, then start it (it listens on 127.0.0.1:7077):
+      Record the signing-key references once, then start the service, which
+      runs the private ssh-agent, post-office and `orch daemon` under launchd:
 
-        post-office setup
+        orch setup --ssh-key-ref 'op://<vault>/<item>/private key?ssh-format=openssh'
         brew services start workingman
 
-      Then start the orch daemon and its TUI with a signing ssh-agent:
-
-        workingman-start-personal      # or workingman-start-okta
-        (or workingman-start, with SSH_AUTH_SOCK set to your own agent)
+      Attach with `orch tui` (or `orch gui`).
 
       Example project and task files: #{opt_pkgshare}/examples
-      post-office log: #{var}/log/workingman/post-office.log
+      Service log: #{var}/log/workingman/workingman.log
     EOS
   end
 
   service do
-    run [opt_bin/"post-office", "serve", "--listen", "127.0.0.1:7077"]
+    run [opt_libexec/"service.sh"]
     keep_alive true
-    # Without a token from `post-office setup`, serve exits at start: don't spin.
+    # service.sh exits when orch daemon does; don't spin on a broken setup.
     throttle_interval 10
-    # Blocked tool calls end within the max wait (50s); let them finish so
-    # agents get "status: pending" rather than a dropped connection.
+    # SIGTERM stops orch daemon and post-office; blocked post-office tool
+    # calls end within the max wait (50s), so let them finish.
     stop_timeout 60
     working_dir Dir.home
-    log_path var/"log/workingman/post-office.log"
-    error_log_path var/"log/workingman/post-office.log"
+    log_path var/"log/workingman/workingman.log"
+    error_log_path var/"log/workingman/workingman.log"
   end
 
   test do
@@ -101,6 +93,6 @@ class Workingman < Formula
     # post-office exits 2 after printing its usage.
     assert_match "-listen", shell_output("#{bin}/post-office --help 2>&1", 2)
     assert_match "-session-id", shell_output("#{bin}/acp-wrapper --help 2>&1")
-    assert_match "workingman-start", (bin/"workingman-start").read
+    assert_match "workingman-service", (bin/"workingman-service").read
   end
 end
