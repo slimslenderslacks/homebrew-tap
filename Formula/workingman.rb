@@ -10,7 +10,7 @@
 class Workingman < Formula
   desc "Orchestrator for coding agents in sandboxes"
   homepage "https://github.com/slimslenderslacks/workingman"
-  version "0.1.4"
+  version "0.1.5"
 
   # For the host scripts (service.sh, sbx-create.sh, sbx-rm.sh, check-ca.sh).
   # sbx, wsp and the 1Password CLI come from other taps and casks: see caveats.
@@ -19,23 +19,23 @@ class Workingman < Formula
 
   on_macos do
     on_arm do
-      url "https://github.com/slimslenderslacks/workingman/releases/download/v0.1.4/workingman_0.1.4_darwin_arm64.tar.gz"
-      sha256 "a8344055ca34cda99c5dcc5a1d0be18b5bfb252907251ef0267d7593c1439efb"
+      url "https://github.com/slimslenderslacks/workingman/releases/download/v0.1.5/workingman_0.1.5_darwin_arm64.tar.gz"
+      sha256 "7e407a5132377b0389d2e5d27bb8da5b976f73003dcff155e40c42870ea7a480"
     end
     on_intel do
-      url "https://github.com/slimslenderslacks/workingman/releases/download/v0.1.4/workingman_0.1.4_darwin_amd64.tar.gz"
-      sha256 "716cf1edf15cdc50e3dd603cf4767b434f26ab6007be568f0641b6c2fd151df1"
+      url "https://github.com/slimslenderslacks/workingman/releases/download/v0.1.5/workingman_0.1.5_darwin_amd64.tar.gz"
+      sha256 "6ea7bc8af15f2974a70daf2f213d3918d7778ef361ba369d90ddab4c34cc395f"
     end
   end
 
   on_linux do
     on_arm do
-      url "https://github.com/slimslenderslacks/workingman/releases/download/v0.1.4/workingman_0.1.4_linux_arm64.tar.gz"
-      sha256 "1756d336b172d7e995f9a10d2524c84be684f9573fdf0791b4f8a2fcf1fce52e"
+      url "https://github.com/slimslenderslacks/workingman/releases/download/v0.1.5/workingman_0.1.5_linux_arm64.tar.gz"
+      sha256 "b9734a588b20b68cc2bb584c8a3e8c6321d59bd1c359992b647523f4681f337b"
     end
     on_intel do
-      url "https://github.com/slimslenderslacks/workingman/releases/download/v0.1.4/workingman_0.1.4_linux_amd64.tar.gz"
-      sha256 "37aca7ab17708a1c34893503bb4f962fbb04935c5c2f8d6dc4b03222f7c27e93"
+      url "https://github.com/slimslenderslacks/workingman/releases/download/v0.1.5/workingman_0.1.5_linux_amd64.tar.gz"
+      sha256 "c3d8463073289396ffe01c2479c07e473208d83f90e8f0300267789bef88af98"
     end
   end
 
