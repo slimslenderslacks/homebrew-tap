@@ -9,10 +9,10 @@
 class StandaloneCodemode < Formula
   desc "Standalone MCP gateway with OAuth and 1Password-backed credentials"
   homepage "https://github.com/slimslenderslacks/homebrew-tap"
-  version "0.1.6"
+  version "0.1.7"
 
-  url "https://github.com/slimslenderslacks/homebrew-tap/releases/download/standalone-codemode-v0.1.6/standalone-codemode-0.1.6-darwin-arm64.tar.gz"
-  sha256 "83923985400806052693a9dfeda817d71a6beeec6ef41fbeaafb5d803eec896f"
+  url "https://github.com/slimslenderslacks/homebrew-tap/releases/download/standalone-codemode-v0.1.7/standalone-codemode-0.1.7-darwin-arm64.tar.gz"
+  sha256 "bd89548a2490743c92024b38c59059563501d8d15abe61f7960bf6b9a544d7d7"
   # release.sh renders no revision line: one added by hand to the tap's
   # formula, to ship a formula-only fix, is dropped by the next version.
 
@@ -23,6 +23,9 @@ class StandaloneCodemode < Formula
 
   def install
     bin.install "standalone-codemode-gateway"
+    # The Bacon CI stdio server; the default catalog's bacon entry runs it as
+    # `bacon-mcp` from the service's PATH (#{HOMEBREW_PREFIX}/bin).
+    bin.install "bacon-mcp"
 
     libexec.install "gateway-service.sh" => "gateway-service"
     inreplace libexec/"gateway-service" do |s|
@@ -75,6 +78,11 @@ class StandaloneCodemode < Formula
       Logs: #{var}/log/standalone-codemode/gateway.log
 
       Only one gateway can listen on port 3333: stop any other first.
+
+      The catalog's bacon server (Bacon CI) authenticates with `ocm auth aurm`
+      as you: run `ocm login` on this Mac first. The service looks for ocm
+      on #{HOMEBREW_PREFIX}/bin, /usr/local/bin and ~/.local/bin; elsewhere,
+      set BACON_OCM_PATH in #{etc}/standalone-codemode/gateway.env.
     EOS
   end
 
@@ -96,5 +104,6 @@ class StandaloneCodemode < Formula
     shell_output("#{bin}/standalone-codemode-gateway status --gateway-url http://127.0.0.1:#{free_port} 2>&1", 3)
     assert_match "--op-vault", shell_output("#{bin}/standalone-codemode-gateway --help")
     assert_match "standalone-codemode-setup secret", shell_output("#{bin}/standalone-codemode-setup --help")
+    assert_match "bacon-mcp #{version}", shell_output("#{bin}/bacon-mcp --version")
   end
 end
